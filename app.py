@@ -1,6 +1,6 @@
 import os
 import sqlite3 as s
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '9353917389'
@@ -113,6 +113,24 @@ def logout():
     # Clear the session to log out the user
     session.pop('username', None)
     return redirect(url_for('home'))
+
+
+# Lightweight keep-alive endpoint (use with UptimeRobot / cron-job.org)
+@app.route('/ping')
+def ping():
+    return 'pong', 200
+
+
+# Health check endpoint (also usable as Render's Health Check Path)
+@app.route('/health')
+def health():
+    try:
+        conn = s.connect('user_database.db')
+        conn.execute('SELECT 1')
+        conn.close()
+        return jsonify(status='ok', database='ok'), 200
+    except Exception as e:
+        return jsonify(status='error', database=str(e)), 500
 
 
 if __name__ == '__main__':
